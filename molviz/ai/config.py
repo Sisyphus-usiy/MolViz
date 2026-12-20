@@ -42,6 +42,13 @@ def config_path():
     return os.path.join(os.path.expanduser("~"), ".molviz", "ai.json")
 
 
+def effort_options(base_url):
+    endpoint = base_url.strip().rstrip("/").lower()
+    if endpoint in ("https://api.deepseek.com", "https://api.deepseek.com/v1"):
+        return ("default", "none", "low", "high", "max")
+    return ("default", "none", "minimal", "low", "medium", "high", "xhigh")
+
+
 @dataclass
 class AIConfig:
     base_url: str = DEFAULT_BASE_URL
@@ -52,6 +59,7 @@ class AIConfig:
     timeout_s: float = DEFAULT_TIMEOUT_S
     path: str = ""
     error: str = ""
+    reasoning_effort: str = "default"
 
     @property
     def configured(self):
@@ -66,6 +74,7 @@ class AIConfig:
         return {
             "base_url": self.base_url,
             "model": self.model,
+            "reasoning_effort": self.reasoning_effort,
             "temperature": self.temperature,
             "max_tokens": self.max_tokens,
             "timeout_s": self.timeout_s,
@@ -111,6 +120,7 @@ def load_config(path=None, env=None):
     cfg.base_url = _text(data.get("base_url") or data.get("base"), cfg.base_url)
     cfg.api_key = _text(data.get("api_key") or data.get("key"), "")
     cfg.model = _text(data.get("model"), cfg.model)
+    cfg.reasoning_effort = _text(data.get("reasoning_effort"), "default") or "default"
     cfg.temperature = _number(data.get("temperature"), cfg.temperature, float)
     cfg.max_tokens = _number(data.get("max_tokens"), cfg.max_tokens, int)
     cfg.timeout_s = _number(data.get("timeout_s"), cfg.timeout_s, float)

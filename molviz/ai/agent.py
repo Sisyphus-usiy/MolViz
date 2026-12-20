@@ -197,7 +197,7 @@ class Agent:
         messages.extend(self._clean_history(history))
         if not text_in:
             self._emit("done", {"text": "", "rounds": 0, "stopped": True})
-            return {"text": "", "history": messages[1:], "rounds": 0}
+            return {"text": "", "history": self._clean_history(messages[1:]), "rounds": 0}
         messages.append({"role": "user", "content": text_in})
 
         final_text = ""
@@ -236,6 +236,10 @@ class Agent:
                 "content": content,
                 "tool_calls": calls,
             })
+            # Keep provider tool-continuation data within this round only.
+            raw = reply.get("raw")
+            if isinstance(raw, dict) and isinstance(raw.get("reasoning_content"), str):
+                messages[-1]["reasoning_content"] = raw["reasoning_content"]
             for index, call in enumerate(calls):
                 call_id, name, args = self._parse_call(call, rounds, index)
                 self._emit("tool_call", {"id": call_id, "name": name, "arguments": args})
@@ -263,7 +267,7 @@ class Agent:
         })
         return {
             "text": final_text,
-            "history": messages[1:],
+            "history": self._clean_history(messages[1:]),
             "rounds": rounds,
             "error": error,
         }

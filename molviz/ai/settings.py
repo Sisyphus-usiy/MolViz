@@ -212,14 +212,18 @@ class AISettingsDialog(tk.Toplevel):
                                    wraplength=sp(400), font=font(8))
         self.lbl_models.grid(row=7, column=1, sticky="w")
 
+        self._label(box, "ai.settings.effort", 8)
+        self.cmb_effort = ui.Select(box, values=(), width=sp(220), height=sp(30),
+                                    bg=ui.BG_CARD, font=font(10))
+        self.cmb_effort.grid(row=8, column=1, sticky="ew", pady=sp(5))
         self.lbl_result = tk.Label(box, text="", bg=ui.BG_CARD, fg=ui.FG_DIM,
                                    anchor="w", justify="left",
                                    wraplength=sp(410), font=font(9))
-        self.lbl_result.grid(row=8, column=0, columnspan=2, sticky="w",
+        self.lbl_result.grid(row=9, column=0, columnspan=2, sticky="w",
                              pady=(sp(12), sp(12)))
 
         row = tk.Frame(box, bg=ui.BG_CARD)
-        row.grid(row=9, column=0, columnspan=2, sticky="ew")
+        row.grid(row=10, column=0, columnspan=2, sticky="ew")
         row.columnconfigure(0, weight=1)
         self.btn_test = ui.Button(row, text=self.tr("ai.settings.test"),
                                   width=sp(96), height=sp(30),
@@ -323,6 +327,7 @@ class AISettingsDialog(tk.Toplevel):
         base = getattr(cfg, "base_url", "") or ""
         self._set_entry(self.ent_base, base)
         self._set_entry(self.ent_key, getattr(cfg, "api_key", "") or "")
+        self._efforts(base, getattr(cfg, "reasoning_effort", "default"))
         key = provider_key(base)
         for i, prov in enumerate(PROVIDERS):
             if prov["key"] == key:
@@ -427,6 +432,14 @@ class AISettingsDialog(tk.Toplevel):
     def _on_model(self, _idx=None):
         self._sync_model_state(focus=True)
 
+    def _efforts(self, base, current="default"):
+        from .config import effort_options
+        self.effort_values = effort_options(base)
+        labels = [self.tr("ai.settings.effort." + v) for v in self.effort_values]
+        self.cmb_effort.configure_values(labels)
+        self.cmb_effort.current(self.effort_values.index(current)
+                                if current in self.effort_values else 0)
+
     def _on_provider(self):
         """选中预设：自动填 base_url，重建模型下拉并选中该服务商主模型。"""
         prov = self._provider()
@@ -437,6 +450,7 @@ class AISettingsDialog(tk.Toplevel):
         self._fetched_models = None   # 换服务商就丢掉上一个服务商的实时列表
         self._rebuild_models()
         self._apply_model(prov["model"])
+        self._efforts(prov["base_url"])
         self._sync_hint()
         if filled:
             self._set_result(self.tr("ai.settings.filled",
@@ -567,7 +581,14 @@ class AISettingsDialog(tk.Toplevel):
             self._set_result(self.tr("ai.settings.need_model"), ui.WARN_COLOR)
             return False
         try:
+            from .config import effort_options
+            effort = self.effort_values[max(0, self.cmb_effort.current())]
+            if effort not in effort_options(base):
+                self._efforts(base)
+                self._set_result(self.tr("ai.settings.effort.reset"), ui.BAD_COLOR)
+                return False
             path = save_config(base_url=base, api_key=key, model=model,
+                               extra={"reasoning_effort": effort},
                                path=self.path)
         except Exception as exc:  # noqa: BLE001 - 写盘失败要变成界面提示
             self._set_result(

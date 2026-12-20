@@ -11,7 +11,7 @@ import json
 import urllib.error
 import urllib.request
 
-from .config import DEFAULT_MODEL
+from .config import DEFAULT_MODEL, effort_options
 
 
 class AIError(RuntimeError):
@@ -78,6 +78,19 @@ class AIClient:
             "max_tokens": int(cfg.max_tokens if max_tokens is None else max_tokens),
             "stream": False,
         }
+        effort = getattr(cfg, "reasoning_effort", "default")
+        choices = effort_options(cfg.base_url)
+        deepseek = "max" in choices
+        if effort not in choices:
+            raise AIError("此接口不支持所选思考强度，请重新设置或选用服务商默认。")
+        if effort != "default":
+            payload.pop("temperature", None)
+            if deepseek:
+                payload["thinking"] = {"type": "disabled" if effort == "none" else "enabled"}
+            if not deepseek or effort != "none":
+                payload["reasoning_effort"] = effort
+            if cfg.base_url.rstrip("/").lower() == "https://api.openai.com/v1":
+                payload["max_completion_tokens"] = payload.pop("max_tokens")
         if tools:
             payload["tools"] = list(tools)
             payload["tool_choice"] = tool_choice or "auto"
