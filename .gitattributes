@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.zip binary
+*.whl binary
+*.npz binary
+*.npy binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.pdf binary
+*.mp4 binary
+molviz/periodic_tools/fourk_reference/raw/*.json -text

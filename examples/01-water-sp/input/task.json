@@ -1,0 +1,23 @@
+{
+  "id": "water-sp",
+  "engine": "pyscf",
+  "job_type": "sp",
+  "method": "HF",
+  "basis": "STO-3G",
+  "molecule": {
+    "source_file": "examples/01-water-sp/input/water_hf_sto3g_sp.gjf",
+    "charge": 0,
+    "mult": 1
+  },
+  "resources": {
+    "nproc": 2,
+    "memory_mb": 2000,
+    "timeout_s": 3600
+  },
+  "options": {
+    "device": "cpu",
+    "df": false,
+    "grid": 4,
+    "conv_tol": 1e-09
+  }
+}

@@ -1,0 +1,6 @@
+MolViz
+Copyright 2026 Sisyphus-usiy
+
+The distribution includes the MolViz molecular workbench and its finite
+four-k silicon reference model. See THIRD_PARTY.md for the provenance of
+the reference data and the software used by optional calculation paths.
